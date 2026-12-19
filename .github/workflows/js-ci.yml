@@ -1,0 +1,55 @@
+name: JS SDK CI
+
+on:
+  push:
+    branches: [main]
+    paths: ['js/**', '.github/workflows/js-*.yml']
+  pull_request:
+    paths: ['js/**', '.github/workflows/js-*.yml']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: js
+
+jobs:
+  node:
+    name: Node.js ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - name: Package installs and imports (ESM and CommonJS)
+        run: |
+          npm pack
+          mkdir -p "$RUNNER_TEMP/consumer" && cd "$RUNNER_TEMP/consumer"
+          npm init -y > /dev/null
+          npm install "$GITHUB_WORKSPACE"/js/zerexa-partner-sdk-*.tgz
+          node --input-type=module -e "import { ZerexaPartnerClient } from 'zerexa-partner-sdk'; if (typeof ZerexaPartnerClient !== 'function') process.exit(1)"
+          node -e "const { ZerexaPartnerClient } = require('zerexa-partner-sdk'); if (typeof ZerexaPartnerClient !== 'function') process.exit(1)"
+
+  deno:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno run --allow-read test/runtime-smoke.mjs
+
+  bun:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun test/runtime-smoke.mjs
+      - run: bun -e "const m = require('./dist/index.cjs'); if (typeof m.ZerexaPartnerClient !== 'function') process.exit(1)"

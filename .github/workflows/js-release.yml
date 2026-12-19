@@ -1,0 +1,79 @@
+name: JS SDK release
+
+# Push a tag js-v<version> (matching js/package.json) to publish:
+#   1. run the tests,
+#   2. create a GitHub Release with the npm tarball and single-file builds,
+#   3. publish to npm as well, only if the NPM_TOKEN secret is set.
+on:
+  push:
+    tags: ['js-v*']
+
+permissions:
+  contents: write   # create the GitHub Release
+  id-token: write   # npm provenance, when publishing to npm
+
+defaults:
+  run:
+    working-directory: js
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: Tag must match package.json version
+        id: version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "js-v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match js/package.json version $version (expected js-v$version)"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - run: npm test
+
+      - name: Build release assets
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          npm pack
+          cp src/index.js  "zerexa-partner-sdk-$v.mjs"
+          cp dist/index.cjs "zerexa-partner-sdk-$v.cjs"
+          cp index.d.ts    "zerexa-partner-sdk-$v.d.ts"
+          sha256sum zerexa-partner-sdk-"$v".* > "zerexa-partner-sdk-$v.sha256"
+          cat "zerexa-partner-sdk-$v.sha256"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}"
+          cat > notes.md <<NOTES
+          JavaScript / TypeScript SDK $v
+
+          Node.js / Bun / Cloudflare Workers:
+
+              npm install ${base}/zerexa-partner-sdk-$v.tgz
+
+          Deno:
+
+              import { ZerexaPartnerClient } from 'https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${GITHUB_REF_NAME}/js/src/index.js';
+          NOTES
+          gh release create "$GITHUB_REF_NAME" \
+            "zerexa-partner-sdk-$v.tgz" "zerexa-partner-sdk-$v.mjs" "zerexa-partner-sdk-$v.cjs" \
+            "zerexa-partner-sdk-$v.d.ts" "zerexa-partner-sdk-$v.sha256" \
+            --title "JavaScript SDK $v" --notes-file notes.md --verify-tag
+
+      - name: Publish to npm (skipped when NPM_TOKEN is not set)
+        if: ${{ env.NPM_TOKEN != '' }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --provenance --access public

@@ -1,0 +1,54 @@
+{
+  "name": "zerexa-partner-sdk",
+  "version": "0.1.0",
+  "description": "Server-side client for the Zerexa Domains partner API (/api/<partnerId>/*). Zero dependencies; Node.js 18+, Deno, Bun, Cloudflare Workers and other fetch runtimes.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./src/index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./src/index.js",
+      "require": "./dist/index.cjs",
+      "default": "./src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/",
+    "dist/",
+    "index.d.ts",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node scripts/build-cjs.mjs",
+    "test": "node scripts/build-cjs.mjs --check && node --test",
+    "prepublishOnly": "npm run build && npm test",
+    "smoke": "node test/runtime-smoke.mjs"
+  },
+  "keywords": [
+    "zerexa",
+    "domains",
+    "dns",
+    "partner",
+    "sdk",
+    "cloudflare-workers",
+    "deno",
+    "bun"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ZerexaNet/ZerexaDomainsPartnerSdk.git",
+    "directory": "js"
+  },
+  "homepage": "https://github.com/ZerexaNet/ZerexaDomainsPartnerSdk/tree/main/js#readme",
+  "bugs": {
+    "url": "https://github.com/ZerexaNet/ZerexaDomainsPartnerSdk/issues"
+  }
+}
