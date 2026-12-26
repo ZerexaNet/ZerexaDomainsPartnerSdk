@@ -11,18 +11,18 @@ Zerexa Domains 合作商 API（`/api/<合作商ID>/*`）的服务端客户端。
 
 ## 安装
 
-每个版本都会自动发布到 [GitHub Releases](https://github.com/ZerexaNet/ZerexaDomainsPartnerSdk/releases)（标签 `js-v<版本号>`），不需要 npm 账号。下面以 `0.1.0` 为例，换成你要的版本号即可。
+每个版本都会自动发布到 [GitHub Releases](https://github.com/ZerexaNet/ZerexaDomainsPartnerSdk/releases)（标签 `js-v<版本号>`），不需要 npm 账号。下面以 `0.0.1` 为例，换成你要的版本号即可。
 
 Node.js / Bun / Cloudflare Workers 项目：
 
 ```bash
-npm install https://github.com/ZerexaNet/ZerexaDomainsPartnerSdk/releases/download/js-v0.1.0/zerexa-partner-sdk-0.1.0.tgz
+npm install https://github.com/ZerexaNet/ZerexaDomainsPartnerSdk/releases/download/js-v0.0.1/zerexa-partner-sdk-0.0.1.tgz
 ```
 
 Deno 直接按网址导入（jsDelivr 会按 Git 标签提供带正确类型的文件）：
 
 ```js
-import { ZerexaPartnerClient } from 'https://cdn.jsdelivr.net/gh/ZerexaNet/ZerexaDomainsPartnerSdk@js-v0.1.0/js/src/index.js';
+import { ZerexaPartnerClient } from 'https://cdn.jsdelivr.net/gh/ZerexaNet/ZerexaDomainsPartnerSdk@js-v0.0.1/js/src/index.js';
 ```
 
 也可以把 `src/index.js` 单文件复制进项目，它没有任何依赖。
@@ -60,7 +60,7 @@ const { ZerexaPartnerClient } = require('zerexa-partner-sdk');
 **Deno**
 
 ```js
-import { ZerexaPartnerClient } from 'https://cdn.jsdelivr.net/gh/ZerexaNet/ZerexaDomainsPartnerSdk@js-v0.1.0/js/src/index.js';
+import { ZerexaPartnerClient } from 'https://cdn.jsdelivr.net/gh/ZerexaNet/ZerexaDomainsPartnerSdk@js-v0.0.1/js/src/index.js';
 const zerexa = new ZerexaPartnerClient({ partnerId: 'partner2', token: Deno.env.get('ZEREXA_PARTNER_TOKEN') });
 ```
 

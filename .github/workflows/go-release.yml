@@ -1,0 +1,57 @@
+name: Go SDK release
+
+# Go modules are published by their Git tag: push go/v<version> (matching Version in
+# go/client.go). This workflow checks and tests the tag, creates a GitHub Release,
+# and asks the Go module proxy to fetch it so `go get` works at once.
+on:
+  push:
+    tags: ['go/v*']
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: go
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - name: Tag must match Version
+        id: version
+        run: |
+          version="$(sed -n 's/^const Version = "\(.*\)"$/\1/p' client.go)"
+          if [ "$GITHUB_REF_NAME" != "go/v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match Version $version in go/client.go (expected go/v$version)"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - run: go vet ./... && go test -race -count=1 ./...
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          module="github.com/${GITHUB_REPOSITORY}/go"
+          cat > notes.md <<NOTES
+          Go SDK $v (standard library only)
+
+              go get ${module}@v$v
+          NOTES
+          gh release create "$GITHUB_REF_NAME" --title "Go SDK $v" --notes-file notes.md --verify-tag
+      - name: Warm the Go module proxy
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          # The proxy escapes upper-case letters as !lower-case.
+          path="$(echo "github.com/${GITHUB_REPOSITORY}/go" | sed 's/[A-Z]/!\L&/g')"
+          for i in 1 2 3 4 5; do
+            if curl -fsS "https://proxy.golang.org/${path}/@v/v${v}.info"; then exit 0; fi
+            sleep 20
+          done
+          echo "::warning::The Go proxy has not indexed v$v yet; it will on the first go get."

@@ -1,0 +1,11 @@
+prefix=${pcfiledir}/../..
+libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+
+Name: zerexa_partner
+Description: Zerexa Domains partner API client
+Version: @PROJECT_VERSION@
+# libcurl is public: the default build is a static library, so consumers link it too.
+Requires: libcurl
+Libs: -L${libdir} -lzerexa_partner -lm
+Cflags: -I${includedir}

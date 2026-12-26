@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zerexa-partner-sdk"
+version = "0.0.1"
+description = "Server-side client for the Zerexa Domains partner API. Standard library only."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.9"
+authors = [{ name = "ZerexaNet" }]
+keywords = ["zerexa", "domains", "dns", "partner", "sdk"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Internet :: Name Service (DNS)",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/ZerexaNet/ZerexaDomainsPartnerSdk/tree/main/python"
+Issues = "https://github.com/ZerexaNet/ZerexaDomainsPartnerSdk/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+zerexa_partner_sdk = ["py.typed"]

@@ -1,6 +1,6 @@
 {
   "name": "zerexa-partner-sdk",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "description": "Server-side client for the Zerexa Domains partner API (/api/<partnerId>/*). Zero dependencies; Node.js 18+, Deno, Bun, Cloudflare Workers and other fetch runtimes.",
   "license": "Apache-2.0",
   "type": "module",

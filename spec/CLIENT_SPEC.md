@@ -1,6 +1,6 @@
 # 客户端约定（所有语言）
 
-各语言 SDK 都包装同一组服务端接口：`https://nic.fj.kg/api/<partnerId>/*`。为了让合作商换语言时行为一致，所有实现都遵守下面的约定。JavaScript 版（`js/`）是参考实现。
+各语言 SDK 都包装同一组服务端接口：`https://nic.fj.kg/api/<partnerId>/*`。为了让合作商换语言时行为一致，所有实现都遵守下面的约定。JavaScript 版（`js/`）是参考实现；Python、PHP、Go、Rust、C 版按同一约定实现，并用同一组请求对真实服务端做过校验。
 
 ## 配置
 
@@ -35,6 +35,10 @@ Token 不能出现在日志、字符串化输出或错误信息里。
 | `hostedZones.delete` | POST | `hosted-zones/delete` | `email`, `domain` |
 
 方法名按各语言习惯调整（如 Python 用 `update_nameservers`），但必须一一对应。另外提供一个通用的 `request(method, path, query, body)`，用于尚未封装的新接口。
+
+每种语言都提供 Zerexa DNS 的默认 NS 常量，即全部四台：`ns1.dns.zerexa.net`、`ns2.dns.zerexa.net`、`ns3.dns.zerexa.net`、`ns4.dns.zerexa.net`。服务端把其中任意 2 台以上视为 Zerexa DNS，但默认使用全部四台。
+
+解析记录的 `type` 原样传给服务端，不在客户端限定取值；目前服务端支持 A、AAAA、CNAME、MX、TXT、SRV、CAA、NS、HTTPS、SVCB、TLSA、SSHFP、NAPTR、LOC。
 
 ## 错误
 

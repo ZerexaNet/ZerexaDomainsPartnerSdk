@@ -1,0 +1,53 @@
+name: PHP SDK release
+
+# Push php-v<version> (matching Client::VERSION) to publish a GitHub Release with a zip whose
+# root holds composer.json, src/ and autoload.php. Packagist is not used: it needs an account.
+on:
+  push:
+    tags: ['php-v*']
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: php
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, json
+          coverage: none
+      - name: Tag must match Client::VERSION
+        id: version
+        run: |
+          version="$(php -r 'require "autoload.php"; echo Zerexa\PartnerSdk\Client::VERSION;')"
+          if [ "$GITHUB_REF_NAME" != "php-v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match Client::VERSION $version (expected php-v$version)"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - run: composer validate --strict && php tests/run.php
+      - name: Build release zip
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          cp ../LICENSE .
+          zip -r "zerexa-partner-sdk-php-$v.zip" composer.json autoload.php src README.md LICENSE
+          sha256sum "zerexa-partner-sdk-php-$v.zip" > "zerexa-partner-sdk-php-$v.sha256"
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          cat > notes.md <<NOTES
+          PHP SDK $v (PHP 8.1+, no dependencies; uses ext-curl when available)
+
+          See php/README.md for the Composer setup, or unzip and require autoload.php.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" "zerexa-partner-sdk-php-$v.zip" "zerexa-partner-sdk-php-$v.sha256" \
+            --title "PHP SDK $v" --notes-file notes.md --verify-tag

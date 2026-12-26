@@ -15,9 +15,9 @@
 // Source rule for the CommonJS build (scripts/build-cjs.mjs): exports are
 // only `export const|class|function <name>` declarations, no other forms.
 
-const VERSION = '0.1.0';
+const VERSION = '0.0.1';
 const DEFAULT_BASE_URL = 'https://nic.fj.kg';
-const ZEREXA_DNS_NAMESERVERS = Object.freeze(['ns1.dns.zerexa.net', 'ns2.dns.zerexa.net']);
+const ZEREXA_DNS_NAMESERVERS = Object.freeze(['ns1.dns.zerexa.net', 'ns2.dns.zerexa.net', 'ns3.dns.zerexa.net', 'ns4.dns.zerexa.net']);
 
 const PARTNER_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,31}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

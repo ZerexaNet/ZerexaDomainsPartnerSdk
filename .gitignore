@@ -1,3 +1,27 @@
 node_modules/
 *.tgz
 .DS_Store
+
+# Python
+__pycache__/
+*.egg-info/
+python/build/
+python/dist/
+.venv/
+
+# Rust (library crate: no lock file)
+rust/target/
+rust/Cargo.lock
+
+# Go
+go/coverage.out
+
+# PHP
+php/vendor/
+php/composer.lock
+
+# C
+c/build/
+c/*.a
+c/src/*.o
+c/tests/test_client

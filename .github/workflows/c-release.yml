@@ -1,0 +1,58 @@
+name: C SDK release
+
+# Push c-v<version> (matching ZEREXA_PARTNER_VERSION and the CMake project version) to publish a
+# GitHub Release with a source tarball whose root is the C library (CMake, Makefile, sources).
+on:
+  push:
+    tags: ['c-v*']
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: c
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q libcurl4-openssl-dev
+      - name: Tag must match the header and CMake versions
+        id: version
+        run: |
+          header="$(sed -n 's/^#define ZEREXA_PARTNER_VERSION "\(.*\)"$/\1/p' include/zerexa_partner.h)"
+          cmakev="$(sed -n 's/^project(zerexa_partner VERSION \([0-9.]*\) .*/\1/p' CMakeLists.txt)"
+          if [ "$GITHUB_REF_NAME" != "c-v$header" ] || [ "$header" != "$cmakev" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME, header $header and CMake $cmakev must agree"
+            exit 1
+          fi
+          echo "version=$header" >> "$GITHUB_OUTPUT"
+      - name: Build and test
+        run: |
+          cmake -S . -B build -DCMAKE_C_FLAGS=-Werror
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+      - name: Source tarball
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          name="zerexa-partner-sdk-c-$v"
+          cp ../LICENSE .
+          git -C .. archive --format=tar --prefix="$name/" "HEAD:c" > "$name.tar"
+          tar -rf "$name.tar" --transform "s,^,$name/," LICENSE
+          gzip -9 "$name.tar"
+          sha256sum "$name.tar.gz" > "$name.sha256"
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          cat > notes.md <<NOTES
+          C SDK $v (C99, depends only on libcurl)
+
+              tar xzf zerexa-partner-sdk-c-$v.tar.gz && cd zerexa-partner-sdk-c-$v
+              cmake -S . -B build && cmake --build build && cmake --install build
+          NOTES
+          gh release create "$GITHUB_REF_NAME" "zerexa-partner-sdk-c-$v.tar.gz" "zerexa-partner-sdk-c-$v.sha256" \
+            --title "C SDK $v" --notes-file notes.md --verify-tag

@@ -1,0 +1,23 @@
+{
+    "name": "zerexanet/zerexa-partner-sdk",
+    "description": "Server-side client for the Zerexa Domains partner API. No dependencies.",
+    "type": "library",
+    "license": "Apache-2.0",
+    "keywords": ["zerexa", "domains", "dns", "partner", "sdk"],
+    "homepage": "https://github.com/ZerexaNet/ZerexaDomainsPartnerSdk/tree/main/php",
+    "require": {
+        "php": ">=8.1",
+        "ext-json": "*"
+    },
+    "suggest": {
+        "ext-curl": "Faster requests and proxy support from the environment; without it the SDK uses PHP streams."
+    },
+    "autoload": {
+        "psr-4": {
+            "Zerexa\\PartnerSdk\\": "src/"
+        }
+    },
+    "scripts": {
+        "test": "php tests/run.php"
+    }
+}

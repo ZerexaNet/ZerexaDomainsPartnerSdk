@@ -4,7 +4,7 @@
 export declare const VERSION: string;
 export declare const DEFAULT_BASE_URL: string;
 /** Use these as `nameservers` to host the domain on Zerexa DNS and manage records with `client.dns`. */
-export declare const ZEREXA_DNS_NAMESERVERS: readonly ['ns1.dns.zerexa.net', 'ns2.dns.zerexa.net'];
+export declare const ZEREXA_DNS_NAMESERVERS: readonly ['ns1.dns.zerexa.net', 'ns2.dns.zerexa.net', 'ns3.dns.zerexa.net', 'ns4.dns.zerexa.net'];
 
 export interface ClientOptions {
   /** Partner ID set in Zerexa admin: the path segment in /api/<partnerId>/. */
@@ -190,7 +190,8 @@ export interface DomainRef {
   fqdn: string;
 }
 
-export type DnsRecordType = 'A' | 'AAAA' | 'CNAME' | 'MX' | 'TXT' | 'SRV' | 'CAA' | (string & {});
+export type DnsRecordType = 'A' | 'AAAA' | 'CNAME' | 'MX' | 'TXT' | 'SRV' | 'CAA' | 'NS' | 'HTTPS' | 'SVCB' |
+  'TLSA' | 'SSHFP' | 'NAPTR' | 'LOC' | (string & {});
 
 export interface DnsRecordInput {
   /** Full host name, or "@" for the zone apex of a hosted zone. */

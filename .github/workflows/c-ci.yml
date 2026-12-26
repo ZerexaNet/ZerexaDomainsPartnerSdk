@@ -1,0 +1,57 @@
+name: C SDK CI
+
+on:
+  push:
+    branches: [main]
+    paths: ['c/**', '.github/workflows/c-*.yml']
+  pull_request:
+    paths: ['c/**', '.github/workflows/c-*.yml']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: c
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: 'Linux gcc + sanitizers', os: ubuntu-latest, cc: gcc, sanitize: true }
+          - { name: 'Linux clang', os: ubuntu-latest, cc: clang }
+          - { name: 'macOS clang', os: macos-latest, cc: clang }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install libcurl
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q libcurl4-openssl-dev
+      - name: CMake build and test (-Werror)
+        env:
+          CC: ${{ matrix.cc }}
+        run: |
+          flags="-Werror"
+          if [ "${{ matrix.sanitize }}" = "true" ]; then flags="$flags -fsanitize=address,undefined -fno-omit-frame-pointer"; fi
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS="$flags" -DCMAKE_EXE_LINKER_FLAGS="${{ matrix.sanitize && '-fsanitize=address,undefined' || '' }}"
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+      - name: Install and build a consumer with find_package
+        env:
+          CC: ${{ matrix.cc }}
+        run: |
+          cmake -S . -B build-rel -DCMAKE_BUILD_TYPE=Release -DZEREXA_BUILD_TESTS=OFF
+          cmake --build build-rel
+          cmake --install build-rel --prefix "$RUNNER_TEMP/stage"
+          mkdir -p "$RUNNER_TEMP/consumer"
+          printf '#include <zerexa_partner.h>\nint main(void){zerexa_options o; zerexa_options_init(&o); return o.max_retries == 2 ? 0 : 1;}\n' > "$RUNNER_TEMP/consumer/main.c"
+          printf 'cmake_minimum_required(VERSION 3.16)\nproject(c C)\nfind_package(zerexa_partner REQUIRED)\nadd_executable(c main.c)\ntarget_link_libraries(c PRIVATE zerexa::zerexa_partner)\n' > "$RUNNER_TEMP/consumer/CMakeLists.txt"
+          cmake -S "$RUNNER_TEMP/consumer" -B "$RUNNER_TEMP/consumer/build" -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/stage"
+          cmake --build "$RUNNER_TEMP/consumer/build"
+          "$RUNNER_TEMP/consumer/build/c"
+      - name: Plain make build
+        if: runner.os == 'Linux'
+        run: make test CC=${{ matrix.cc }}

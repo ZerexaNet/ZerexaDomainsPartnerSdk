@@ -1,0 +1,41 @@
+name: Rust SDK CI
+
+on:
+  push:
+    branches: [main]
+    paths: ['rust/**', '.github/workflows/rust-*.yml']
+  pull_request:
+    paths: ['rust/**', '.github/workflows/rust-*.yml']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: rust
+
+jobs:
+  test:
+    name: Rust ${{ matrix.rust }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, rust: '1.85' }
+          - { os: ubuntu-latest, rust: stable, lint: true }
+          - { os: windows-latest, rust: stable }
+          - { os: macos-latest, rust: stable }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust ${{ matrix.rust }}
+        shell: bash
+        run: |
+          rustup toolchain install ${{ matrix.rust }} --profile minimal --component clippy,rustfmt
+          rustup default ${{ matrix.rust }}
+      - name: Format and lint
+        if: matrix.lint
+        run: cargo fmt --check && cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - run: cargo package --allow-dirty --no-verify
+        if: matrix.lint

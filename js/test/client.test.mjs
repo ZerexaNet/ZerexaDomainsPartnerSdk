@@ -33,7 +33,7 @@ test('every method hits the documented path, method, query and body', async () =
   const cases = [
     [c => c.quota({ email: 'U@Example.com', domain: 'fj.kg' }), 'GET', '/api/acme/quota', { email: 'u@example.com', domain: 'fj.kg' }, undefined],
     [c => c.domains.register({ email: 'u@example.com', subdomain: 'hello', domain: 'fj.kg', nameservers: [...ZEREXA_DNS_NAMESERVERS], whoisPrivacy: false }),
-      'POST', '/api/acme/register', {}, { email: 'u@example.com', subdomain: 'hello', domain: 'fj.kg', nameservers: ['ns1.dns.zerexa.net', 'ns2.dns.zerexa.net'], whoisPrivacy: false }],
+      'POST', '/api/acme/register', {}, { email: 'u@example.com', subdomain: 'hello', domain: 'fj.kg', nameservers: ['ns1.dns.zerexa.net', 'ns2.dns.zerexa.net', 'ns3.dns.zerexa.net', 'ns4.dns.zerexa.net'], whoisPrivacy: false }],
     [c => c.domains.list({ email: 'u@example.com' }), 'GET', '/api/acme/domains', { email: 'u@example.com' }, undefined],
     [c => c.domains.get({ email: 'u@example.com', fqdn: 'hello.fj.kg' }), 'GET', '/api/acme/domain', { email: 'u@example.com', fqdn: 'hello.fj.kg' }, undefined],
     [c => c.domains.updateNameservers({ email: 'u@example.com', fqdn: 'hello.fj.kg', nameservers: ['a.example.net', 'b.example.net'] }),
