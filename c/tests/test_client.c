@@ -140,7 +140,7 @@ static void start_server(void) {
     setsockopt(lfd, SOL_SOCKET, SO_REUSEADDR, &one, sizeof one);
     struct sockaddr_in addr = {0};
     addr.sin_family = AF_INET;
-    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr); /* INADDR_LOOPBACK is BSD-only under _POSIX_C_SOURCE on macOS */
     bind(lfd, (struct sockaddr *)&addr, sizeof addr);
     socklen_t al = sizeof addr;
     getsockname(lfd, (struct sockaddr *)&addr, &al);
